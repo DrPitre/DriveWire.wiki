@@ -1,39 +1,23 @@
-# Version 4.0.0
+# Version 4.0.0 System Requirements
 
-The DriveWire Protocol Specification defines a set of communication messages that allow the Tandy/Radio Shack Color Computer (CoCo) to utilize the storage capacity of a modern personal computer (Server). This storage model gives the CoCo the appearance that it is directly connected to a large storage device, when in fact, connectivity is achieved using a serial cable connected from the Server to the CoCo’s built-in “Serial I/O” port.
-There are distinct advantages in utilizing DriveWire as a storage medium:
+The Host shall be defined as a modern personal computer or hand-held device with sufficient mass storage and a communications interface such as an RS-232 serial port that can be reliably driven at the desired (or in some cases, required) rate.
 
-- **Cost and space savings**: No additional hardware is needed for a CoCo to use mass storage; no floppy controller, hard drive controller or hard drives are required.
-- **Remote operation**: The serial cable that tethers the CoCo to the Server can extend for some length, allowing the CoCo to be positioned a considerable distance from the Server.
-- **Easy data management**: Virtual disks that reside on the Server can be easily copied, emailed or archived for backup purposes.
-
-The essence of communication between the CoCo and Server is a documented set of uni- and bi-directional messages called transactions. Each transaction is composed of one or more packets, which are passed between CoCo and Server through a serial line connection. Using clever timing techniques on the CoCo, rates of up to 230,400 bps are reliably achievable.
-
-
-# System Requirements
-
-The Server shall be defined as a modern personal computer or hand-held device with sufficient mass storage and an RS-232 serial port that can be reliably driven at the desired (or in some cases, required) rate.
-
-The CoCo shall be defined as any model of Color Computer 2 or greater, produced by Tandy/Radio Shack with at least 16K of RAM, or an FPGA device running a compatible Color Computer image (for instance CoCo3FPGA) as well as an appropriate operating environment that provides mass storage services (such as Disk BASIC or OS-9).
-
+The Guest shall be defined as any computer equipped with a communications interface compatible with the Host.
 
 ## Physical Interface Requirements
 
-The physical cable connecting the CoCo to the Server is recommended to be no longer than 10 feet in length. USB to serial adapters generally work well. At a minimum, the serial line shall carry the following four wires:
+The physical cable connecting the Guest to the Host is recommended to be no longer than 10 feet in length. USB to serial adapters generally work well. At a minimum, the serial line shall carry the following four wires:
 
 Ground
 Vcc
 RD (Read Data)
 WD (Write Data)
 
-A 4 pin DIN connector shall be on one end of the cable which will mate to the jack on the back of the CoCo marked “Serial I/O”. The other end of the cable shall be either a DB-9 or DB-25 female connector which will mate to an appropriate serial port on the Server.
+A 4 pin DIN connector shall be on one end of the cable which will mate to the jack on the back of the Guest marked “Serial I/O”. The other end of the cable shall be either a DB-9 or DB-25 female connector which will mate to an appropriate serial port on the Host.
 
-The following table shows the connections between the CoCo 4 pin DIN connector to either a 9-pin DB-9 serial connector or a 25-pin DB-25 serial connector.
+The following table shows the connections between the Guest 4 pin DIN connector to either a 9-pin DB-9 serial connector or a 25-pin DB-25 serial connector.
 
-
-[[img src=Coco_din.png]]
-
-CoCo DIN connector | DB-9            | DB-25
+Guest DIN connector | DB-9            | DB-25
 ---------------------------|----------------|---------
 Pin 1 (CD)                  |Pin 3 (TD)    | Pin 2 (TD)
 Pin 2 (RD)                  |Pin 3 (TD)    | Pin 2 (TD)
@@ -44,31 +28,31 @@ Pin 4 (TD)                  |Pin 2 (RD)    | Pin 3 (RD)
 
 The communication protocol shall follow the RS-232 standard of 8-N-1 (1 start bit, 8 data bits, and 1 stop bit). For the Color Computer 2, the supported clock speed shall be .89MHz and the bit rate shall be 57,600 bits per second. For the Tandy Color Computer 3, the supported clock speed shall be 1.78MHz and the bit rate shall be 115,200 or 230,400 bits per second (rate determined by driver in use, with higher speeds negotiated automatically).
 
-The transaction is the basis for exchanging information between CoCo and Server. All transactions consist of one or more packets of information, and are generally initiated by the CoCo.
+The transaction is the basis for exchanging information between Guest and Host. All transactions consist of one or more packets of information, and are generally initiated by the Guest.
 
-Some transactions are uni-directional: from the CoCo to the Server. Other transactions are bi-directional. In a bi-directional transaction, both the CoCo and the Server shall send their respective responses within 250 milliseconds (1/4 of a second) of receiving the last packet from its peer, or else each shall presume a timeout condition and abort the transaction.
+Some transactions are uni-directional: from the Guest to the Host. Other transactions are bi-directional. In a bi-directional transaction, both the Guest and the Host shall send their respective responses within 250 milliseconds (1/4 of a second) of receiving the last packet from its peer, or else each shall presume a timeout condition and abort the transaction.
 
 ## System Transactions
 
 ### The RESET Transaction
 
-This is a uni-directional transaction, and is performed by the CoCo as a notification to the Server when the CoCo is powered on or reset. The following packet is sent to the Server:
+This is a uni-directional transaction, and is performed by the Guest as a notification to the Host when the Guest is powered on or reset. The following packet is sent to the Host:
 
 Byte      | Value
 -----------|----------
 0            | OP_RESET1 ($FF) or  OP_RESET2 ($FE) or  OP_RESET3 ($F8)
 
 
-Upon receipt of the packet, the Server shall:
+Upon receipt of the packet, the Host shall:
 1\. Reset any statistical values related to read/write and sector transfer throughput for ALL drives.
 2\. Flush all caches connected to the virtual drives.
 
 
 ### The INIT Transaction
 
-This is a uni-directional transaction that the CoCo may send to indicate that a DW driver has initialized.
+This is a uni-directional transaction that the Guest may send to indicate that a DW driver has initialized.
 
-It currently does not cause any action on the server. See OP_DWINIT for the DW4 extended form, which is preferable.
+It currently does not cause any action on the Host. See OP_DWINIT for the DW4 extended form, which is preferable.
 
 Byte      | Value
 -----------|----------
@@ -76,9 +60,9 @@ Byte      | Value
 
 ### The TERM Transaction
 
-This is a uni-directional transaction that the CoCo may send to indicate that a DW driver has terminated.
+This is a uni-directional transaction that the Guest may send to indicate that a DW driver has terminated.
 
-It currently does not cause any action on the server.
+It currently does not cause any action on the Host.
 
 Byte      | Value
 -----------|----------
@@ -86,30 +70,30 @@ Byte      | Value
 
 ### The DWINIT Transaction
 
-This bi-directional transaction allows the CoCo to inform the server of it's driver version or capabilities, and the server to respond with it's own version/capabilities. The exact meanings of the version byte are not yet defined. The only current use of this operation is by the OS9 driver. It performs this operation when initialized to determine whether it should load the DW4 specific extensions (virtual channel poller, etc). The DW3 server will not respond to DWINIT, whereas the DW4 server will. Any response is currently interpreted by the driver to indicate that the DW4 extensions should be loaded.
+This bi-directional transaction allows the Guest to inform the Host of it's driver version or capabilities, and the Host to respond with it's own version/capabilities. The exact meanings of the version byte are not yet defined. The only current use of this operation is by the OS9 driver. It performs this operation when initialized to determine whether it should load the DW4 specific extensions (virtual channel poller, etc). The DW3 Host will not respond to DWINIT, whereas the DW4 Host will. Any response is currently interpreted by the driver to indicate that the DW4 extensions should be loaded.
 
-CoCo sends:
+Guest sends:
 
 Byte      | Value
 -----------|----------
 0            | OP_DWINIT ($5A)
 1            | Driver version/capabilities byte
 
-Server response:
+Host response:
 
 Byte      | Value
 -----------|----------
-0            | Server version/capabilities byte
+0            | Host version/capabilities byte
 
 ### The TIME Transaction
 
-This bi-directional transaction allows the CoCo to request time and date information from the Server:
+This bi-directional transaction allows the Guest to request time and date information from the Host:
 
 Byte      | Value
 -----------|----------
 0            | OP_TIME ($23)
 
-Server response:
+Host response:
 
 Byte      | Value
 -----------|----------
@@ -122,7 +106,7 @@ Byte      | Value
 
 ### The NOP Transaction
 
-This is a uni-directional transaction that can be ignored by the Server.
+This is a uni-directional transaction that can be ignored by the Host.
 
 Byte      | Value
 -----------|----------
@@ -132,7 +116,7 @@ Byte      | Value
 
 ### The Read Transaction
 
-This bi-directional transaction is initiated by the CoCo to request one 256 byte sector of data from the Server. When the CoCo desires to request a sector, it will send the following Read Request packet:
+This bi-directional transaction is initiated by the Guest to request one 256 byte sector of data from the Host. When the Guest desires to request a sector, it will send the following Read Request packet:
 
 Byte      | Value
 -----------|----------
@@ -144,13 +128,13 @@ Byte      | Value
 
 The drive number represents the disk image where the desired sector is located.
 
-Upon receipt of the packet, the Server shall consult the appropriate disk image for the provided LSN and read that 256 byte sector. If an error occurs and the Server cannot read the specified sector, it shall return the following Read Failure packet:
+Upon receipt of the packet, the Host shall consult the appropriate disk image for the provided LSN and read that 256 byte sector. If an error occurs and the Host cannot read the specified sector, it shall return the following Read Failure packet:
 
 Byte      | Value
 -----------|----------
 0           | Error code (any value other than 0)
 
-If no error occurred on reading the sector from the Server file system, the Server shall return the following packet:
+If no error occurred on reading the sector from the Host file system, the Host shall return the following packet:
 
 Byte      | Value
 -----------|----------
@@ -158,14 +142,14 @@ Byte      | Value
 1 - 2     | 16-bit checksum
 3 - 258 | 256 bytes of valid sector data
 
-Upon receipt of the Read Success, the CoCo shall:
+Upon receipt of the Read Success, the Guest shall:
 
-1\. Compute the 16 bit checksum on the 256 bytes of sector data received from the Server.
-2\. Compare the checksum it calculated against the checksum provided by the Server. If the checksums match, then the sector transfer is deemed a success and the transmission is terminated.
+1\. Compute the 16 bit checksum on the 256 bytes of sector data received from the Host.
+2\. Compare the checksum it calculated against the checksum provided by the Host. If the checksums match, then the sector transfer is deemed a success and the transmission is terminated.
 
 ### The ReRead Transaction
 
-In the event that the CoCo receives a Checksum Mismatch packet during the Read Transaction, the CoCo MAY send the following packet to the Server:
+In the event that the Guest receives a Checksum Mismatch packet during the Read Transaction, the Guest MAY send the following packet to the Host:
 
 Byte      | Value
 -----------|----------
@@ -175,12 +159,12 @@ Byte      | Value
 3           | Bits 15-8 of LSN
 4           | Bits 7-0 of LSN
 
-Upon receiving this packet, the Server will attempt a retransmission of the requested sector.
-At any time, the CoCo may suspend the re-reading of a sector if errors continue to accumulate, and the server will return to monitoring for additional commands.
+Upon receiving this packet, the Host will attempt a retransmission of the requested sector.
+At any time, the Guest may suspend the re-reading of a sector if errors continue to accumulate, and the Host will return to monitoring for additional commands.
 
 ### The Write Transaction
 
-This bi-directional transaction allows the CoCo to send one 256 byte sector of data to the Server in order for it to be written to a specific virtual drive.
+This bi-directional transaction allows the Guest to send one 256 byte sector of data to the Host in order for it to be written to a specific virtual drive.
 
 Byte      | Value
 -----------|----------
@@ -190,29 +174,29 @@ Byte      | Value
 3           | Bits 15-8 of LSN
 4           | Bits 7-0 of LSN
 5-260    | 256 bytes of sector data to write
-261       | Bits 15-8 of checksum (computed by CoCo)
-262       | Bits 7-0 of checksum (computed by CoCo)
+261       | Bits 15-8 of checksum (computed by Guest)
+262       | Bits 7-0 of checksum (computed by Guest)
 
-The Server shall implement a timeout of 250 milliseconds (1/4 second), in the event that the CoCo stops sending data. This allows the Server to recover from the Write Transaction state and return to processing other packets.
-Once the Server receives this packet, it shall:
+The Host shall implement a timeout of 250 milliseconds (1/4 second), in the event that the Guest stops sending data. This allows the Host to recover from the Write Transaction state and return to processing other packets.
+Once the Host receives this packet, it shall:
 
 1\. Compute the 16 bit checksum over the 256 byte sector it received
-2\. Compare the checksum that it computed against the checksum provided by the CoCo
+2\. Compare the checksum that it computed against the checksum provided by the Guest
 
-Once the checksums have been compared, the Server shall acknowledge the transmission as follows:
+Once the checksums have been compared, the Host shall acknowledge the transmission as follows:
 
 Byte      | Value
 -----------|----------
 0           | 0 (checksum OK) or  243 (CRC error) or  some other error
 
-The CoCo, upon receipt of the packet, will do one the following:
+The Guest, upon receipt of the packet, will do one the following:
 
-1\. If the error code received is 0 ($00), the CoCo will assume the transfer of the sector was a success and terminate the transmission.
-2\. If the error code received is 243 (E$CRC), the CoCo MAY send the following packet:
+1\. If the error code received is 0 ($00), the Guest will assume the transfer of the sector was a success and terminate the transmission.
+2\. If the error code received is 243 (E$CRC), the Guest MAY send the following packet:
 
 ### The Read Extended Transaction
 
-This bi-directional transaction is initiated by the CoCo to request one 256 byte sector of data from the Server. When the CoCo desires to request a sector, it will send the following Read Extended Request packet:
+This bi-directional transaction is initiated by the Guest to request one 256 byte sector of data from the Host. When the Guest desires to request a sector, it will send the following Read Extended Request packet:
 
 Byte      | Value
 -----------|----------
@@ -225,62 +209,62 @@ Byte      | Value
 
 The drive number is a value between 0-255, and represents the disk image where the desired sector is located.
 
-Upon receipt of the packet, the Server shall consult the appropriate disk image for the provided LSN and read that 256 byte sector. If an error occurs and the Server cannot read the specified sector, it shall return the Read Failure packet:
+Upon receipt of the packet, the Host shall consult the appropriate disk image for the provided LSN and read that 256 byte sector. If an error occurs and the Host cannot read the specified sector, it shall return the Read Failure packet:
 
 Byte      | Value
 -----------|----------
 0-255   |  0 (256 bytes of 0)
 
 
-If no error occurred on reading the sector from the Server file system, the Server shall return the following packet:
+If no error occurred on reading the sector from the Host file system, the Host shall return the following packet:
 
 Byte      | Value
 -----------|----------
 0-255   |  256 bytes of valid sector data
 
-Upon receipt of either the Read Success or the Read Failure packet, the CoCo shall:
+Upon receipt of either the Read Success or the Read Failure packet, the Guest shall:
 
-1\. Compute the 16 bit checksum on the 256 bytes of sector data received from the Server.
+1\. Compute the 16 bit checksum on the 256 bytes of sector data received from the Host.
 
-2\. Send the computed checksum to the Server as follows:
+2\. Send the computed checksum to the Host as follows:
 
 Byte      | Value
 -----------|----------
-0         |   Bits 15-8 of the checksum (computed by CoCo)
-1         |   Bits 7-0 of the checksum (computed by CoCo)
+0         |   Bits 15-8 of the checksum (computed by Guest)
+1         |   Bits 7-0 of the checksum (computed by Guest)
 
-Upon receipt of the checksum packet, the Server shall take one of two actions:
+Upon receipt of the checksum packet, the Host shall take one of two actions:
 
-**Action 1 – No Error Condition**&nbsp;: If the server acquired the requested sector without error, then it shall compute the 16 bit checksum on the 256 bytes of sector data sent to the CoCo and compare its calculated checksum against that of the CoCo.
+**Action 1 – No Error Condition**&nbsp;: If the server acquired the requested sector without error, then it shall compute the 16 bit checksum on the 256 bytes of sector data sent to the Guest and compare its calculated checksum against that of the Guest.
 
-If the compare yields a match occurs, then Server shall send the following packet to the CoCo:
+If the compare yields a match occurs, then Host shall send the following packet to the Guest:
 
 Byte      | Value
 ----------|----------
 0         | Error code (0 = no error)
 
-If the compare does not yield a match, then Server shall send the following packet to the CoCo:
+If the compare does not yield a match, then Host shall send the following packet to the Guest:
 
 Byte      | Value
 ----------|----------
 0         | Error code (243 = checksum mismatch)
 
 
-Once either of these packets is received by the CoCo, the Read transaction is considered terminated.
-**Action 2 – Error Condition**&nbsp;: If the Server was unable to acquire the requested sector due to an error, then the Server shall return an appropriate read error code:
+Once either of these packets is received by the Guest, the Read transaction is considered terminated.
+**Action 2 – Error Condition**&nbsp;: If the Host was unable to acquire the requested sector due to an error, then the Host shall return an appropriate read error code:
 
 Byte      | Value
 -----------|----------
 0           | Error code (1-242 or 244-255)
 
 
-Once the Read Error packet is received by the CoCo, the Read transaction is considered terminated.
-See Appendix A for a list of supported error codes, and Appendix B for the checksum algorithm used by the CoCo to generate the checksums.
+Once the Read Error packet is received by the Guest, the Read transaction is considered terminated.
+See Appendix A for a list of supported error codes, and Appendix B for the checksum algorithm used by the Guest to generate the checksums.
 
 
 ### The ReRead Extended Transaction
 
-In the event that the CoCo receives a Checksum Mismatch packet during the Read Transaction, the CoCo MAY send the following packet to the Server:
+In the event that the Guest receives a Checksum Mismatch packet during the Read Transaction, the Guest MAY send the following packet to the Host:
 
 Byte      | Value
 -----------|----------
@@ -290,8 +274,8 @@ Byte      | Value
 3         | Bits 15-8 of LSN
 4         | Bits 7-0 of LSN
 
-Upon receiving this packet, the Server will attempt a retransmission of the requested sector. The ReReadEx transaction is identical to the ReadEx transaction in every way other than its op code (aaw?)
-At any time, the CoCo may suspend the re-reading of a sector if errors continue to accumulate, and the server will return to monitoring for additional commands.
+Upon receiving this packet, the Host will attempt a retransmission of the requested sector. The ReReadEx transaction is identical to the ReadEx transaction in every way other than its op code (aaw?)
+At any time, the Guest may suspend the re-reading of a sector if errors continue to accumulate, and the server will return to monitoring for additional commands.
 
 
 ### The ReWrite Transaction
@@ -303,8 +287,8 @@ Byte      | Value
 3           |  Bits 15-8 of LSN
 4           |  Bits 7-0 of LSN
 5-260     | 256 bytes of sector data to write
-261        | Bits 15-8 of checksum (computed by CoCo)
-262        | Bits 7-0 of checksum (computed by CoCo)
+261        | Bits 15-8 of checksum (computed by Guest)
+262        | Bits 7-0 of checksum (computed by Guest)
 
 The ReWrite operation is identical to the Write operation except in opcode (aaw?).
 
@@ -312,9 +296,9 @@ The ReWrite operation is identical to the Write operation except in opcode (aaw?
 ### The GetStat/SetStat Transaction
 
 
-This uni-directional transaction is for informational purposes only and may not be supported in all client environments. Its inclusion into the protocol specification is mainly for the benefit of DriveWire-enabled OS-9 drivers that execute on the CoCo.
+This uni-directional transaction is for informational purposes only and may not be supported in all client environments. Its inclusion into the protocol specification is mainly for the benefit of DriveWire-enabled OS-9 drivers that execute on the Guest.
 
-In such a driver, all GetStats/SetStats are passed to the Server via the OP_GETSTAT or OP_SETSTAT code, followed by a byte representing the GetStat/ SetStat code. The Server may wish to log this information, but does not act upon the packet itself.
+In such a driver, all GetStats/SetStats are passed to the Host via the OP_GETSTAT or OP_SETSTAT code, followed by a byte representing the GetStat/ SetStat code. The Host may wish to log this information, but does not act upon the packet itself.
 
 Byte      | Value
 -----------|----------
@@ -324,25 +308,25 @@ Byte      | Value
 
 ## Printing
 
-DriveWire 3 introduced a special set of transactions to allow printing to the Server that it is connected to. The Server shall maintain a printer buffer where data bytes are added until a flush command is sent.
+DriveWire 3 introduced a special set of transactions to allow printing to the Host that it is connected to. The Host shall maintain a printer buffer where data bytes are added until a flush command is sent.
 
-Upon receiving the flush command, the Server shall output the buffer in the format and location specified by the user. DW4 extensions to the printing system allow multiple types of output and arbitrary processing commands to be executed by the server upon a flush.
+Upon receiving the flush command, the Host shall output the buffer in the format and location specified by the user. DW4 extensions to the printing system allow multiple types of output and arbitrary processing commands to be executed by the server upon a flush.
 
 ### Print Transaction
 
-Using this uni-directional transaction, the CoCo notifies the Server that it has a single byte of data to add to the print queue.
+Using this uni-directional transaction, the Guest notifies the Host that it has a single byte of data to add to the print queue.
 
 Byte      | Value
 -----------|----------
 0           |  OP_PRINT ($50)
 1          |  Byte of data to add to the queue
 
-Upon receiving this packet, the Server shall add the passed byte to its internal print buffer.
+Upon receiving this packet, the Host shall add the passed byte to its internal print buffer.
 
 
 ### Print Flush Transaction
 
-Using this uni-directional transaction, the CoCo notifies the Server that it has completed sending printer data and that the Server should send its print buffer to the printer.
+Using this uni-directional transaction, the Guest notifies the Host that it has completed sending printer data and that the Host should send its print buffer to the printer.
 
 Byte      | Value
 -----------|----------
@@ -351,8 +335,8 @@ Byte      | Value
 
 ## Virtual Serial Channels
 
-DW4 adds 30 virtual channels (15 in versions prior to 4.2) which can be used to provide high level bidirectional communications between server and CoCo. Unlike the low level DW operations, communications using these virtual channels can be initiated by either side and packets need not be of a known size.
-These channels are multiplexed over the the single physical serial connection, but act as separate serial connections in most ways and are independent of one another. They are designed to be presented as serial devices by the CoCo operating system, and currently the OS9 driver does exactly this: they are devices /N0 through /N14, with a special pseudo device '/N' that simply returns the first unused channel.
+DW4 adds 30 virtual channels (15 in versions prior to 4.2) which can be used to provide high level bidirectional communications between server and Guest. Unlike the low level DW operations, communications using these virtual channels can be initiated by either side and packets need not be of a known size.
+These channels are multiplexed over the the single physical serial connection, but act as separate serial connections in most ways and are independent of one another. They are designed to be presented as serial devices by the Guest operating system, and currently the OS9 driver does exactly this: they are devices /N0 through /N14, with a special pseudo device '/N' that simply returns the first unused channel.
 TODO: /Z window descriptor overview, /TERM and /MIDI variations
 Each channel communicates with it's own virtual modem on the server side, which provides access to the new high level API commands. Much like a regular modem, these virtual modems have command states and 'online' or pass through states. When a port is opened, it's virtual modem will be in the command state.
 The following low level operations are used to implement these virtual channels. For documentation of the API calls available via the virtual modems, see XXXX:
@@ -360,7 +344,7 @@ The following low level operations are used to implement these virtual channels.
 
 ### The SERINIT Transaction
 
-Using this uni-directional transaction, the CoCo notifies the Server that a particular channel should be initialized. It is equivalent to SERSETSTAT with status code SS.Open, and one of the two must be sent prior to any other operations on a given virtual channel.
+Using this uni-directional transaction, the Guest notifies the Host that a particular channel should be initialized. It is equivalent to SERSETSTAT with status code SS.Open, and one of the two must be sent prior to any other operations on a given virtual channel.
 
 **Note that DW4 server versions prior to 4.0.5 do not support SERINIT and SERTERM properly (they are NOPs in earlier versions). Use SERSETSTAT instead.**
 
@@ -376,7 +360,7 @@ Byte      | Value
 
 **Note: This operation as current implemented is known as OP_SERREAD, and is a fully compatible subset of the proposed OP_POLL operation.**
 
-This bi-directional operation is sent by the CoCo to determine if incoming data is waiting for any of the virtual channels. The server will queue a practically unlimited amount of incoming data, but it is recommended to issue this command and respond to it's results as often as possible, while keeping the effect on overall system performance in mind, especially when in a multitasking environment.
+This bi-directional operation is sent by the Guest to determine if incoming data is waiting for any of the virtual channels. The server will queue a practically unlimited amount of incoming data, but it is recommended to issue this command and respond to it's results as often as possible, while keeping the effect on overall system performance in mind, especially when in a multitasking environment.
 
 For instance, the current OS9 driver may issue this command as frequently as every 50ms when interactive data (user typing) is detected on a virtual channel and no other use of the serial line is seen. The driver dynamically adjusts this rate to as slow as every 700ms when all channels are idle. When bulk data (file transfer, etc) is detected on a channel, the rate is adjusted so as to keep the local per channel buffer full (polling more often would simply waste cycles, less often would mean the local buffer may starve).
 
@@ -384,16 +368,16 @@ The server attempts to do load balancing between the channels in situations wher
 
 For simple single tasking applications where you wish to perform a single high level operation (such as the 'dw' word as implemented in cocoboot) it is often acceptable to simply loop sending SERREAD and interpreting its response as quickly as possible until the high level operation is complete.
 
-Since this operation may happen very often (much more often than any other operation in a normal OS9 system), every effort has been made to make the response from the server small and easy for the CoCo side driver to interpret quickly. We want to stay out of the way of other operations as much as possible, so quick processing is critical. The response is fairly complex as it packs a lot of information into a couple bytes, but the most common patterns are easy to detect.
+Since this operation may happen very often (much more often than any other operation in a normal OS9 system), every effort has been made to make the response from the server small and easy for the Guest side driver to interpret quickly. We want to stay out of the way of other operations as much as possible, so quick processing is critical. The response is fairly complex as it packs a lot of information into a couple bytes, but the most common patterns are easy to detect.
 
-Sent by the CoCo:
+Sent by the Guest:
 
 Byte      | Value
 -----------|----------
 0           |  OP_SERREAD ($43)
 
 
-Server response:
+Host response:
 
 Byte      | Value
 -----------|----------
@@ -406,7 +390,7 @@ Response byte 1 contains 3 pieces of information:
 Byte 1 Bits      | Description
 ----------------------|----------
 7-6                 |  Response mode. 0b00=VSerial mode, 0b10=VWindow mode
-5                    |  Come again. 1 indicates that the server wishes CoCo to send another  SERREAD/POLL immediately if possible. **Currently always 0. **
+5                    |  Come again. 1 indicates that the server wishes Guest to send another  SERREAD/POLL immediately if possible. **Currently always 0. **
 4-0                 |  Option bits. Mode-dependent. **Currently always defined in the SERREAD format**, see next table
 
 Option bits in SERREAD mode (Used by both VSerial and VWindow modes):
@@ -421,13 +405,13 @@ Since currently we only implement the SERREAD mode and do not yet use the Come A
 Byte 1 value     | Meaning
 -----------|----------
 0               | There is no data or status waiting for any channel, ignore byte 2, end of operation.
-1 to 15       | Byte 2 contains a single byte of data for VSerial channel (byte 1 - 1).  CoCo must add byte 2 to the input queue for channel (byte 1 - 1) and may  consider this channel to be in interactive mode.
+1 to 15       | Byte 2 contains a single byte of data for VSerial channel (byte 1 - 1).  Guest must add byte 2 to the input queue for channel (byte 1 - 1) and may  consider this channel to be in interactive mode.
 16              | Byte 2 contains a VSerial status byte, see explanation below
 17 - 31       | Byte 2 contains the number of bytes waiting for VSerial channel (byte 1 - 1 - 16).
 128            |  There is no data or status waiting for any channel, ignore byte 2, end of operation.
-129 to 143  |  Byte 2 contains a single byte of data for VWindow channel (byte 1 - 1 - 128).  CoCo must add byte 2 to the input queue for channel (byte 1 - 1 - 128) and may consider this channel to be in interactive mode.
+129 to 143  |  Byte 2 contains a single byte of data for VWindow channel (byte 1 - 1 - 128).  Guest must add byte 2 to the input queue for channel (byte 1 - 1 - 128) and may consider this channel to be in interactive mode.
 144            |  Byte 2 contains a VWindow status byte, see explanation below
-145 - 161   |  Byte 2 contains the number of bytes waiting for VWindow channel (byte 1 - 1 - 16 - 128).  Server is recommending that CoCo sends an OP_SERREADM to retrieve these bytes. CoCo may consider this channel to be in bulk transfer mode.
+145 - 161   |  Byte 2 contains the number of bytes waiting for VWindow channel (byte 1 - 1 - 16 - 128).  Host is recommending that Guest sends an OP_SERREADM to retrieve these bytes. Guest may consider this channel to be in bulk transfer mode.
 
 If byte 1 is 16 or 144, then byte 2 is a status byte and can be interpreted as follows:
 
@@ -445,9 +429,9 @@ The OP_POLL/SERREAD response is a bit complex, but implementing a routine to han
 
 ### The SERREADM Transaction
 
-Using this bi-directional transaction, the CoCo requests a variable number of input bytes for a specific virtual channel.
+Using this bi-directional transaction, the Guest requests a variable number of input bytes for a specific virtual channel.
 
-CoCo sends:
+Guest sends:
 
 Byte      | Value
 -----------|----------
@@ -455,13 +439,13 @@ Byte      | Value
 1          |  Channel number (0-14) or (128-142)
 2         | Number of  bytes requested (0-255)
 
-Server responds:
+Host responds:
 
 Byte      | Value
 -----------|----------
 0-255    |  Variable; input bytes from requested channel's queue
 
-Note that requesting more bytes than are present will result in a server error, and it will simply not respond for the timeout period, causing read error on the CoCo side. So, don't ask for more bytes than a SERREAD has told you exist in the queue, it will only bring sadness.
+Note that requesting more bytes than are present will result in a server error, and it will simply not respond for the timeout period, causing read error on the Guest side. So, don't ask for more bytes than a SERREAD has told you exist in the queue, it will only bring sadness.
 
 
 ### The SERWRITE Transaction
@@ -479,7 +463,7 @@ Byte      | Value
 
 ### The FASTWRITE Transaction
 
-This uni-directional transaction instructs the server to add a byte to the specified channel's output queue. The op code itself indicates the channel number, saving 33% of the overhead needed for a SERWRITE. We still waste 50% of the potential bandwidth, but FASTWRITE is fast enough to allow realtime MIDI playback on a CoCo 3 (which requires 32kbps effective throughput).
+This uni-directional transaction instructs the server to add a byte to the specified channel's output queue. The op code itself indicates the channel number, saving 33% of the overhead needed for a SERWRITE. We still waste 50% of the potential bandwidth, but FASTWRITE is fast enough to allow realtime MIDI playback on a Guest 3 (which requires 32kbps effective throughput).
 
 Byte      | Value
 -----------|----------
@@ -493,7 +477,7 @@ or 0       |  OP_FASTWRITE ($80) + vwindow channel number (128-142) - 128 + 32??
 
 **Not implemented in current OS9 driver. Available in version 4.0.5 of the DW4 server.**
 
-SERWRITEM allows the CoCo to send multiple bytes of output data to a specific virtual channel.
+SERWRITEM allows the Guest to send multiple bytes of output data to a specific virtual channel.
 
 Byte      | Value
 -----------|----------
@@ -516,7 +500,7 @@ Byte      | Value
 
 ### The SERSETSTAT Transaction
 
-This uni-directional transaction is sent by the CoCo when a setstat operation is performed on a virtual channel. There are 3 setstat codes that are interpretted by the server, and one that causes additional data to be read.
+This uni-directional transaction is sent by the Guest when a setstat operation is performed on a virtual channel. There are 3 setstat codes that are interpretted by the server, and one that causes additional data to be read.
 
 Byte      | Value
 -----------|----------
@@ -525,7 +509,7 @@ Byte      | Value
 2          |   setstat code
 3 - 28   |  If byte 2 == $28 (SS.ComSt), 26 bytes containing the new device descriptor. Any other value in byte 2 means byte 2 is the end of the transaction.
 
-If byte 2 is SS.ComSt (value $28), then the CoCo sends a total of 29 bytes. In all other cases, the CoCo sends a total of 3 bytes.
+If byte 2 is SS.ComSt (value $28), then the Guest sends a total of 29 bytes. In all other cases, the Guest sends a total of 3 bytes.
 
 If byte 2 is SS.Open (value $29), then the channel is initialized and considered ready for I/O by the server.
 **Please note: A SERINIT or SERSETSTAT with SS.Open must be sent prior to using any virtual channel!**
@@ -546,7 +530,7 @@ Byte      | Value
 
 ## Named Objects
 
-Named Objects are an extension found in DW4 server versions 4.0.4 and higher. They are currently only used by CoCoBoot but are available for any project that needs this type of thing. If you need a way to refer to specific entities that exist in permanent storage but don't want to implement a file system, named objects might be just the thing.
+Named Objects are an extension found in DW4 server versions 4.0.4 and higher. They are currently only used by GuestBoot but are available for any project that needs this type of thing. If you need a way to refer to specific entities that exist in permanent storage but don't want to implement a file system, named objects might be just the thing.
 
 Basically, a named object is just a collection of bytes known by a particular name (a string of up to 255 bytes in length). Operations are provided for mounting and creating these objects by their name, and little else. The simplest example would be that the string itself is a file name on the server, but that is not a requirement of the protocol. The server sends back one of two results in response to any named object operation:
 
@@ -583,7 +567,7 @@ Byte      | Value
 
 **Note that WireBug is not yet implemented. Looking for a cool project??**
 
-DriveWire 3 introduced a special set of transactions to facilitate remote debugging between a CoCo and the Server that it is connected to. This feature, known as WireBug, allows the transfer of register information and memory from the CoCo to the Server. Once the CoCo has entered WireBug mode, it can receive messages initiated by the server.
+DriveWire 3 introduced a special set of transactions to facilitate remote debugging between a Guest and the Host that it is connected to. This feature, known as WireBug, allows the transfer of register information and memory from the Guest to the Host. Once the Guest has entered WireBug mode, it can receive messages initiated by the server.
 
 Because of the nature of the protocol and to increase accuracy and efficiency, WireBug uses a fixed packet size of 24 bytes and reserves the last byte as an 8- bit checksum byte.
 
@@ -591,24 +575,24 @@ Because of the nature of the protocol and to increase accuracy and efficiency, W
 
 ### Enter WireBug Mode Transaction
 
-Using this uni-directional transaction, the CoCo notifies the Server that it has entered WireBug remote debugging mode.
+Using this uni-directional transaction, the Guest notifies the Host that it has entered WireBug remote debugging mode.
 
 Byte      | Value
 -----------|----------
 0          |  OP_WIREBUG_MODE ($42)
-1          |  CoCo Type ($02 = CoCo 2, $03 = CoCo 3)
+1          |  Guest Type ($02 = Guest 2, $03 = Guest 3)
 2          |  CPU Type ($08 = 6809, $03 = 6309)
 3-23     |  Reserved for future definition
 
-Once the CoCo has sent this packet, it shall go into WireBug Mode where it will wait for commands from the Server.
+Once the Guest has sent this packet, it shall go into WireBug Mode where it will wait for commands from the Host.
 
-Along with notifying the Server that the CoCo is in WireBug mode, the packet also communicates the CoCo and processor type. The Server should use this information as a cue to what type of processor is in the CoCo, and adjust accordingly.
+Along with notifying the Host that the Guest is in WireBug mode, the packet also communicates the Guest and processor type. The Host should use this information as a cue to what type of processor is in the Guest, and adjust accordingly.
 
 ### Read Registers Transaction
 
-_Server Initiated_
+_Host Initiated_
 
-Using this bi-directional transaction, the Server requests the contents of the registers from the CoCo.
+Using this bi-directional transaction, the Host requests the contents of the registers from the Guest.
 
 Byte      | Value
 -----------|----------
@@ -616,15 +600,15 @@ Byte      | Value
 1-22     |  0
 23        |  Checksum
 
-Upon receipt of the packet, the CoCo shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a checksum match does not occur, then the CoCo shall disregard the packet and send the following response packet:
+Upon receipt of the packet, the Guest shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a checksum match does not occur, then the Guest shall disregard the packet and send the following response packet:
 
 Byte      | Value
 ----------|----------
 0         | Error code (243 = checksum mismatch)
 
-Upon receipt of this packet, the Server may elect to restart the transaction.
+Upon receipt of this packet, the Host may elect to restart the transaction.
 
-If a checksum match occurs, the CoCo shall respond with the following packet:
+If a checksum match occurs, the Guest shall respond with the following packet:
 
 Byte      | Value
 -----------|----------
@@ -651,15 +635,15 @@ Byte      | Value
 20-22   |  Not yet defined
 23        |  Checksum
 
-Upon receipt of the packet, the Server shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a match occurs, the Server shall accept the packet’s payload. If a match does not occur, then the Server may elect to restart the transaction.
+Upon receipt of the packet, the Host shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a match occurs, the Host shall accept the packet’s payload. If a match does not occur, then the Host may elect to restart the transaction.
 
 ### Write Registers Transaction
 
-_Server Initiated_
+_Host Initiated_
 
-Using this bi-directional transaction, the Server requests that the contents of the packet passed to the CoCo be written to its registers.
+Using this bi-directional transaction, the Host requests that the contents of the packet passed to the Guest be written to its registers.
 
-The following packet shall be sent to the CoCo:
+The following packet shall be sent to the Guest:
 
 Byte      | Value
 -----------|----------
@@ -686,29 +670,29 @@ Byte      | Value
 20-22  |  Not yet defined
 23      |  Checksum
 
-Upon receipt of the packet, the CoCo shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a match occurs, the CoCo shall accept the packet’s payload, update its registers and send the following response packet:
+Upon receipt of the packet, the Guest shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a match occurs, the Guest shall accept the packet’s payload, update its registers and send the following response packet:
 
 Byte      | Value
 -----------|----------
 0          | Error code (0 = no error)
 
 
-If a checksum match does not occur, then the CoCo shall disregard the packet and send the following response packet:
+If a checksum match does not occur, then the Guest shall disregard the packet and send the following response packet:
 
 Byte      | Value
 -----------|----------
 0          | Error code (243 = checksum mismatch)
 
-Upon receipt of this packet, the Server may elect to restart the transaction.
+Upon receipt of this packet, the Host may elect to restart the transaction.
 
 
 ### Read Memory Transaction
 
-_Server Initiated_
+_Host Initiated_
 
-This bi-directional transaction is sent from the Server to the CoCo. The Server uses this transaction to obtain memory values from the CoCo.
+This bi-directional transaction is sent from the Host to the Guest. The Host uses this transaction to obtain memory values from the Guest.
 
-The following packet is sent from the Server:
+The following packet is sent from the Host:
 
 Byte      | Value
 -----------|----------
@@ -719,22 +703,22 @@ Byte      | Value
 4-22    |  Don't Care
 23       |  Checksum
 
-Upon receipt of the packet, the CoCo shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a checksum match does not occur, then the CoCo shall disregard the packet and send the following response packet:
+Upon receipt of the packet, the Guest shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a checksum match does not occur, then the Guest shall disregard the packet and send the following response packet:
 
 Byte      | Value
 -----------|----------
 0         | Error code (243 = checksum mismatch)
 
 
-Upon receipt of the Checksum Mismatch Packet, the Server may elect to restart the transaction.
+Upon receipt of the Checksum Mismatch Packet, the Host may elect to restart the transaction.
 
-If a match occurs, the CoCo shall validate the memory request. If byte 3 (count) is not between 1 and 22, then the CoCo shall send the following response packet:
+If a match occurs, the Guest shall validate the memory request. If byte 3 (count) is not between 1 and 22, then the Guest shall send the following response packet:
 
 Byte      | Value
 -----------|----------
 0           |  Error code (16 = illegal number)
 
-If the byte count is between 1 and 22, then the CoCo shall accept the packet’s payload and send the following response packet:
+If the byte count is between 1 and 22, then the Guest shall accept the packet’s payload and send the following response packet:
 
 Byte      | Value
 -----------|----------
@@ -743,16 +727,16 @@ Byte      | Value
 n+1..22 | Don't care
 23        |  Checksum
 
-Upon receipt of the packet, the Server shall compute the checksum of bytes 0 to 22 and compare its computed value against byte 23. If a match occurs, the Server shall accept the packet’s payload. If a match does not occur, then the Server may elect to restart the transaction.
+Upon receipt of the packet, the Host shall compute the checksum of bytes 0 to 22 and compare its computed value against byte 23. If a match occurs, the Host shall accept the packet’s payload. If a match does not occur, then the Host may elect to restart the transaction.
 
 
 ### Write Memory Transaction
 
-_Server Initiated_
+_Host Initiated_
 
-This bi-directional transaction is sent from the Server to the CoCo. The Server uses this transaction to modify the contents of the CoCo’s memory.
+This bi-directional transaction is sent from the Host to the Guest. The Host uses this transaction to modify the contents of the Guest’s memory.
 
-The following packet is sent from the Server:
+The following packet is sent from the Host:
 
 Byte      | Value
 -----------|----------
@@ -763,19 +747,19 @@ Byte      | Value
 4-22     | Bytes to be modified
 23        | Checksum
 
-Upon receipt of the packet, the CoCo shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a checksum match does not occur, then the CoCo shall disregard the packet and send the following response packet:
+Upon receipt of the packet, the Guest shall compute the checksum of bytes 0-22 and compare its computed value against byte 23. If a checksum match does not occur, then the Guest shall disregard the packet and send the following response packet:
 
 Byte      | Value
 -----------|----------
 0           | Error code (243 = checksum mismatch)
 
-If a match occurs, the CoCo shall validate the memory request. If byte 3 (count) is not between 1 and 19, then the CoCo shall send the following response packet:
+If a match occurs, the Guest shall validate the memory request. If byte 3 (count) is not between 1 and 19, then the Guest shall send the following response packet:
 
 Byte      | Value
 -----------|----------
 0           |  Error code (16 = illegal number)
 
-If the byte count is between 1 and 19, then the CoCo shall accept the packet’s payload, update its memory with the contents from the Server, and send the following response packet:
+If the byte count is between 1 and 19, then the Guest shall accept the packet’s payload, update its memory with the contents from the Host, and send the following response packet:
 
 Byte      | Value
 -----------|----------
@@ -784,23 +768,23 @@ Byte      | Value
 
 ### Continue Execution Transaction
 
-_Server Initiated_
+_Host Initiated_
 
-This uni-directional transaction is sent from the Server to the CoCo. The Server uses this transaction to notify the CoCo that it should continue executing normally.
+This uni-directional transaction is sent from the Host to the Guest. The Host uses this transaction to notify the Guest that it should continue executing normally.
 
-The following packet is sent from the Server:
+The following packet is sent from the Host:
 
 Byte      | Value
 -----------|----------
 0           |  OP_WIREBUG_GO ($47)
 1 - 23    |  Don't care
 
-Upon receiving this packet, the CoCo shall exit WireBug Mode and commence execution. The Server shall commence responding to CoCo-initiated DriveWire transactions.
+Upon receiving this packet, the Guest shall exit WireBug Mode and commence execution. The Host shall commence responding to Guest-initiated DriveWire transactions.
 
 
 # High Level APIs
 
-With the introduction of virtual channels, DriveWire 4 brings a second type of communication between the CoCo and server. This is accomplished by sending commands over one of the virtual channels to its dedicated virtual modem. Several command sets are available, each dedicated to a certain type of task.
+With the introduction of virtual channels, DriveWire 4 brings a second type of communication between the Guest and server. This is accomplished by sending commands over one of the virtual channels to its dedicated virtual modem. Several command sets are available, each dedicated to a certain type of task.
 
 Unlike the low level API, commands and responses using the high level APIs do not necessarily have fixed sizes, nor are they required to complete within a specific time window. These constraints are met by the underlying operations that implement the virtual channel, freeing the programmer or user from worrying about such details. The virtual channels can be used very much like a regular serial port connected to a regular modem, in fact there is a Hayes compatible command set for using the virtual channel exactly like a modem with regular telecom software.
 
@@ -861,7 +845,7 @@ The various 'dw' commands allow you to control and configure every aspect of the
 
 [[img src=Dw4_ui_command.png]]
 
-When the virtual modem receives a dw command, it passes that command to the instance handler responsible for this CoCo. The handler returns a result that consists of a status byte, a status message, and possibly a result message which may be quite large.
+When the virtual modem receives a dw command, it passes that command to the instance handler responsible for this Guest. The handler returns a result that consists of a status byte, a status message, and possibly a result message which may be quite large.
 
 
 
@@ -897,7 +881,7 @@ An example 'dw' command exchange:
         Current DriveWire disks:\n
         \n
          X0  E:/cocodisks/named/snd\n
-         X255 E:/cocodisks/named/CoCoBoot.isave\n
+         X255 E:/cocodisks/named/GuestBoot.isave\n
 
   7. the dw utility reads this data from the /N2 device. because the status line begins with '0 ' it knows the command succeeded, and so it simply loops writing the additional lines to the screen.
   8. the virtual modem closes the channel when it detects all lines have been read.
@@ -916,7 +900,7 @@ Examples:
 
 ### dw config
 
-The dw config commands allow you to view, edit, and save the running instance configuration. Note that these commands all apply only to instance specific settings. Server wide settings cannot be changed from within a particular instance, however they can be viewed using the dw server show config command.
+The dw config commands allow you to view, edit, and save the running instance configuration. Note that these commands all apply only to instance specific settings. Host wide settings cannot be changed from within a particular instance, however they can be viewed using the dw server show config command.
 
 #### dw config save
 
@@ -1300,17 +1284,17 @@ These commands are fairly equivalent to the 'dw' commands, but return machine re
 
 # Appendix A. Error Codes
 
-The error codes used by the Server to indicate an error condition mirror the same codes used in OS-9. Here is a list of codes that should be used and the conditions that will trigger them:
-• $F3 – CRC Error (if the Server’s computed checksum doesn’t match a write request from the CoCo)
-• $F4 – Read Error (if the Server encounters an error when reading a sector from a virtual drive)
-• $F5 – Write Error (if the Server encounters an error when writing a sector)
+The error codes used by the Host to indicate an error condition mirror the same codes used in OS-9. Here is a list of codes that should be used and the conditions that will trigger them:
+• $F3 – CRC Error (if the Host’s computed checksum doesn’t match a write request from the Guest)
+• $F4 – Read Error (if the Host encounters an error when reading a sector from a virtual drive)
+• $F5 – Write Error (if the Host encounters an error when writing a sector)
 • $F6 - Not Ready Error (if the a command requests accesses a non- existent virtual drive)
 
 # Appendix B. DriveWire Checksum Algorithm
 
-Even though DriveWire has been shown to provide very stable and reliable communications between CoCo and Server, a checksum algorithm has been employed to bring an added level of data integrity.
+Even though DriveWire has been shown to provide very stable and reliable communications between Guest and Host, a checksum algorithm has been employed to bring an added level of data integrity.
 This checksum algorithm (new in DW3) is simpler and significantly better at tracking bit errors than the CRC algorithm employed in DriveWire Version 1, which used a fast but weak CRC method.
-Designers of DriveWire Server software should implement the following checksum algorithm (presented in C source code) for computing a checksum for all sectors read and written to/from the CoCo.
+Designers of DriveWire Host software should implement the following checksum algorithm (presented in C source code) for computing a checksum for all sectors read and written to/from the Guest.
 
 
      int calChecksum(unsigned char *ptr, int count)
