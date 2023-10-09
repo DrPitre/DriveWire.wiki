@@ -54,7 +54,7 @@ Byte      | Value
 
 ### The DWINIT Transaction
 
-This bi-directional transaction allows the Guest to inform the Host of it's driver version or capabilities, and the Host to respond with it's own version/capabilities. The exact meanings of the version byte are not yet defined. The only current use of this operation is by the OS9 driver. It performs this operation when initialized to determine whether it should load the DW4 specific extensions (virtual channel poller, etc). The DW3 Host will not respond to DWINIT, whereas the DW4 Host will. Any response is currently interpreted by the driver to indicate that the DW4 extensions should be loaded.
+This bi-directional transaction allows the Guest to inform the Host of it's driver version or capabilities, and the Host to respond with it's own version/capabilities. The exact meanings of the version byte are not yet defined. The only current use of this operation is by the OS-9 driver. It performs this operation when initialized to determine whether it should load the DW4 specific extensions (virtual channel poller, etc). The DW3 Host will not respond to DWINIT, whereas the DW4 Host will. Any response is currently interpreted by the driver to indicate that the DW4 extensions should be loaded.
 
 Guest sends:
 
@@ -320,7 +320,7 @@ Byte      | Value
 ## Virtual Serial Channels
 
 DW4 adds 30 virtual channels (15 in versions prior to 4.2) which can be used to provide high level bidirectional communications between server and Guest. Unlike the low level DW operations, communications using these virtual channels can be initiated by either side and packets need not be of a known size.
-These channels are multiplexed over the the single physical serial connection, but act as separate serial connections in most ways and are independent of one another. They are designed to be presented as serial devices by the Guest operating system, and currently the OS9 driver does exactly this: they are devices /N0 through /N14, with a special pseudo device '/N' that simply returns the first unused channel.
+These channels are multiplexed over the the single physical serial connection, but act as separate serial connections in most ways and are independent of one another. They are designed to be presented as serial devices by the Guest operating system, and currently the OS-9 driver does exactly this: they are devices /N0 through /N14, with a special pseudo device '/N' that simply returns the first unused channel.
 TODO: /Z window descriptor overview, /TERM and /MIDI variations
 Each channel communicates with it's own virtual modem on the server side, which provides access to the new high level API commands. Much like a regular modem, these virtual modems have command states and 'online' or pass through states. When a port is opened, it's virtual modem will be in the command state.
 The following low level operations are used to implement these virtual channels. For documentation of the API calls available via the virtual modems, see XXXX:
@@ -346,13 +346,13 @@ Byte      | Value
 
 This bi-directional operation is sent by the Guest to determine if incoming data is waiting for any of the virtual channels. The server will queue a practically unlimited amount of incoming data, but it is recommended to issue this command and respond to it's results as often as possible, while keeping the effect on overall system performance in mind, especially when in a multitasking environment.
 
-For instance, the current OS9 driver may issue this command as frequently as every 50ms when interactive data (user typing) is detected on a virtual channel and no other use of the serial line is seen. The driver dynamically adjusts this rate to as slow as every 700ms when all channels are idle. When bulk data (file transfer, etc) is detected on a channel, the rate is adjusted so as to keep the local per channel buffer full (polling more often would simply waste cycles, less often would mean the local buffer may starve).
+For instance, the current OS-9 driver may issue this command as frequently as every 50ms when interactive data (user typing) is detected on a virtual channel and no other use of the serial line is seen. The driver dynamically adjusts this rate to as slow as every 700ms when all channels are idle. When bulk data (file transfer, etc) is detected on a channel, the rate is adjusted so as to keep the local per channel buffer full (polling more often would simply waste cycles, less often would mean the local buffer may starve).
 
 The server attempts to do load balancing between the channels in situations where multiple channels have data waiting by manipulating the SERREAD response. Channels with interactive data are given priority over channels with bulk data waiting. Each SERREAD that results in a channel being ignored causes that channel's wait counter to increment, and the channel with the highest wait counter is usually given preference in the SERREAD response. This prevents a single channel from monopolizing the serial line and attempts to ensure interactive traffic remains responsive even while other channels are transferring bulk data.
 
 For simple single tasking applications where you wish to perform a single high level operation (such as the 'dw' word as implemented in cocoboot) it is often acceptable to simply loop sending SERREAD and interpreting its response as quickly as possible until the high level operation is complete.
 
-Since this operation may happen very often (much more often than any other operation in a normal OS9 system), every effort has been made to make the response from the server small and easy for the Guest side driver to interpret quickly. We want to stay out of the way of other operations as much as possible, so quick processing is critical. The response is fairly complex as it packs a lot of information into a couple bytes, but the most common patterns are easy to detect.
+Since this operation may happen very often (much more often than any other operation in a normal OS-9 system), every effort has been made to make the response from the server small and easy for the Guest side driver to interpret quickly. We want to stay out of the way of other operations as much as possible, so quick processing is critical. The response is fairly complex as it packs a lot of information into a couple bytes, but the most common patterns are easy to detect.
 
 Sent by the Guest:
 
@@ -459,7 +459,7 @@ or 0       |  OP_FASTWRITE ($80) + vwindow channel number (128-142) - 128 + 32??
 
 ### The SERWRITEM Transaction
 
-**Not implemented in current OS9 driver. Available in version 4.0.5 of the DW4 server.**
+**Not implemented in current OS-9 driver. Available in version 4.0.5 of the DW4 server.**
 
 SERWRITEM allows the Guest to send multiple bytes of output data to a specific virtual channel.
 
@@ -823,7 +823,7 @@ There currently is no 'escape sequence' such as +++ to exit 'online mode'. Inste
 
 ## 'dw' commands
 
-The various 'dw' commands allow you to control and configure every aspect of the server. These commands can be sent to the server in a number of ways, including the dw command utility in OS9 and the DriveWire User Interface graphical tool.
+The various 'dw' commands allow you to control and configure every aspect of the server. These commands can be sent to the server in a number of ways, including the dw command utility in OS-9 and the DriveWire User Interface graphical tool.
 
 
 
@@ -837,9 +837,9 @@ The virtual modem returns a status line containing the status value as ascii tex
 
 If the status code is 0, one or more lines of text may follow the status line. Generally these are intended to be shown verbatim to the user (or written to standard output for use in a piped command).
 
-When the status line and any additional response lines have been transmitted the server will close the channel. To send an additional dw command you must open a new channel. By closing the channel at the end out output we cause OS9 to return an EOF condition to the calling program. This makes determining the end of output very simple and allows piping the result text into a local file easily. Since some dw commands return entire files themselves, this mechanism is a critical part of making file transfer over the dw channels simple.
+When the status line and any additional response lines have been transmitted the server will close the channel. To send an additional dw command you must open a new channel. By closing the channel at the end out output we cause OS-9 to return an EOF condition to the calling program. This makes determining the end of output very simple and allows piping the result text into a local file easily. Since some dw commands return entire files themselves, this mechanism is a critical part of making file transfer over the dw channels simple.
 
-Non OS9 implementations may wish to use an EOF mechanism if such a thing is available, or may simply want to do an input loop using SERREAD and SERREADM until a SERREAD indicating that the channel has been closed is received.
+Non OS-9 implementations may wish to use an EOF mechanism if such a thing is available, or may simply want to do an input loop using SERREAD and SERREADM until a SERREAD indicating that the channel has been closed is received.
 
 For a complete list of result codes, see Appendix D.
 
@@ -849,7 +849,7 @@ For a complete list of result codes, see Appendix D.
 
 An example 'dw' command exchange:
 
-  1. virtual device /N is requested open by the 'dw' utility using an OS9 syscall.
+  1. virtual device /N is requested open by the 'dw' utility using an OS-9 syscall.
   2. the /N pseudo device returns real device /N2, calls SERSETSTAT SS.Open on /N2, and returns a file handle to the 'dw' utility.
   3. the dw utility writes the string:
 
