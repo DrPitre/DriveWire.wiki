@@ -24,7 +24,7 @@ This is a uni-directional transaction, and is performed by the Guest as a notifi
 
 Byte      | Value
 -----------|----------
-0            | OP_RESET1 ($FF) or  OP_RESET2 ($FE) or  OP_RESET3 ($F8)
+0            | OP_RESET1 ($FF) or OP_RESET2 ($FE) or OP_RESET3 ($F8)
 
 
 Upon receipt of the packet, the Host shall:
