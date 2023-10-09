@@ -26,7 +26,7 @@ Pin 4 (TD)                  |Pin 2 (RD)    | Pin 3 (RD)
 
 # Low Level Protocol
 
-The communication protocol shall follow the RS-232 standard of 8-N-1 (1 start bit, 8 data bits, and 1 stop bit). For the Color Computer 2, the supported clock speed shall be .89MHz and the bit rate shall be 57,600 bits per second. For the Tandy Color Computer 3, the supported clock speed shall be 1.78MHz and the bit rate shall be 115,200 or 230,400 bits per second (rate determined by driver in use, with higher speeds negotiated automatically).
+The communication protocol shall follow the RS-232 standard of 8-N-1 (1 start bit, 8 data bits, and 1 stop bit). Communication bit rates shall be determined by the capabilities of the Guest and Host.
 
 The transaction is the basis for exchanging information between Guest and Host. All transactions consist of one or more packets of information, and are generally initiated by the Guest.
 
