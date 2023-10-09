@@ -6,23 +6,7 @@ The Guest shall be defined as any computer equipped with a communications interf
 
 ## Physical Interface Requirements
 
-The physical cable connecting the Guest to the Host is recommended to be no longer than 10 feet in length. USB to serial adapters generally work well. At a minimum, the serial line shall carry the following four wires:
-
-Ground
-Vcc
-RD (Read Data)
-WD (Write Data)
-
-A 4 pin DIN connector shall be on one end of the cable which will mate to the jack on the back of the Guest marked “Serial I/O”. The other end of the cable shall be either a DB-9 or DB-25 female connector which will mate to an appropriate serial port on the Host.
-
-The following table shows the connections between the Guest 4 pin DIN connector to either a 9-pin DB-9 serial connector or a 25-pin DB-25 serial connector.
-
-Guest DIN connector | DB-9            | DB-25
----------------------------|----------------|---------
-Pin 1 (CD)                  |Pin 3 (TD)    | Pin 2 (TD)
-Pin 2 (RD)                  |Pin 3 (TD)    | Pin 2 (TD)
-Pin 3 (GND)               |Pin 5 (GND) | Pin 7 (GND)
-Pin 4 (TD)                  |Pin 2 (RD)    | Pin 3 (RD)
+The physical cable connecting the Guest to the Host shall be dictated by the communications interface.
 
 # Low Level Protocol
 
