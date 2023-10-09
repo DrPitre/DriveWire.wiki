@@ -1,3 +1,5 @@
+# Version 4.0.0
+
 The DriveWire Protocol Specification defines a set of communication messages that allow the Tandy/Radio Shack Color Computer (CoCo) to utilize the storage capacity of a modern personal computer (Server). This storage model gives the CoCo the appearance that it is directly connected to a large storage device, when in fact, connectivity is achieved using a serial cable connected from the Server to the CoCo’s built-in “Serial I/O” port.
 There are distinct advantages in utilizing DriveWire as a storage medium:
 
